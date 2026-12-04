@@ -16,53 +16,14 @@ from pyrogram.types import Message
 from py_yt import VideosSearch, Playlist
 import aiohttp
 
-from SONALI.logging import LOGGER
-
-logger = LOGGER("SONALI/platforms/Youtube.py")
-
-SHRUTI_API_URL = os.environ.get("SHRUTI_API_URL", "http://api01.shrutibots.site")
-SHRUTI_API_KEY = os.environ.get("SHRUTI_API_KEY", "API_KEY") #On Telegram @SHRUTIAPIBOT
-
+API_URL = os.environ.get("API_URL", "https://api.shrutibots.site")
+API_KEY = os.environ.get("API_KEY", "ShrutiBotsUCqrK6DUUYK97Bhb950G") 
 DOWNLOAD_DIR = "downloads"
 
 
 def time_to_seconds(time):
     stringt = str(time)
     return sum(int(x) * 60 ** i for i, x in enumerate(reversed(stringt.split(":"))))
-
-
-async def _download_via_shruti(video_id: str, media_type: str, file_path: str, timeout_secs: int) -> str:
-    try:
-        async with aiohttp.ClientSession() as session:
-            async with session.get(
-                f"{SHRUTI_API_URL}/download",
-                params={"url": video_id, "type": media_type, "api_key": SHRUTI_API_KEY},
-                timeout=aiohttp.ClientTimeout(total=timeout_secs),
-            ) as resp:
-                if resp.status != 200:
-                    logger.error(f"[SHRUTI][{media_type.upper()}] API returned HTTP {resp.status} for ID : {video_id}")
-                    return None
-                with open(file_path, "wb") as f:
-                    async for chunk in resp.content.iter_chunked(131072):
-                        f.write(chunk)
-
-        if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
-            logger.info(f"[SHRUTI][{media_type.upper()}] Successfully downloaded vidid : {video_id}")
-            return file_path
-        return None
-
-    except Exception as e:
-        logger.error(f"[SHRUTI][{media_type.upper()}] Exception for ID : {video_id} - {e}")
-        if os.path.exists(file_path):
-            try:
-                os.remove(file_path)
-            except Exception:
-                pass
-        return None
-
-
-async def _download_via_api(video_id: str, media_type: str, file_path: str, timeout_secs: int) -> str:
-    return await _download_via_shruti(video_id, media_type, file_path, timeout_secs)
 
 
 async def download_song(link: str) -> str:
@@ -75,7 +36,28 @@ async def download_song(link: str) -> str:
     if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
         return file_path
 
-    return await _download_via_api(video_id, "audio", file_path, timeout_secs=300)
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(
+                f"{API_URL}/download",
+                params={"url": video_id, "type": "audio", "api_key": API_KEY},
+                timeout=aiohttp.ClientTimeout(total=300)
+            ) as resp:
+                if resp.status != 200:
+                    return None
+                with open(file_path, "wb") as f:
+                    async for chunk in resp.content.iter_chunked(131072):
+                        f.write(chunk)
+        if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
+            return file_path
+        return None
+    except Exception:
+        if os.path.exists(file_path):
+            try:
+                os.remove(file_path)
+            except Exception:
+                pass
+        return None
 
 
 async def download_video(link: str) -> str:
@@ -88,7 +70,28 @@ async def download_video(link: str) -> str:
     if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
         return file_path
 
-    return await _download_via_api(video_id, "video", file_path, timeout_secs=600)
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(
+                f"{API_URL}/download",
+                params={"url": video_id, "type": "video", "api_key": API_KEY},
+                timeout=aiohttp.ClientTimeout(total=600)
+            ) as resp:
+                if resp.status != 200:
+                    return None
+                with open(file_path, "wb") as f:
+                    async for chunk in resp.content.iter_chunked(131072):
+                        f.write(chunk)
+        if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
+            return file_path
+        return None
+    except Exception:
+        if os.path.exists(file_path):
+            try:
+                os.remove(file_path)
+            except Exception:
+                pass
+        return None
 
 
 class YouTubeAPI:
@@ -280,7 +283,7 @@ class YouTubeAPI:
             return None, False
 
 
-YouTube = YouTubeAPI()
+YouTube = YouTubeAPI()                                                   
 
 # ======================================================
 # ©️ 2025-26 All Rights Reserved by Purvi Bots (Im-Notcoder) 😎
